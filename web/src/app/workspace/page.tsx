@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { conciseCitations } from "@/features/workspace/citations";
 import { Icon } from "@/features/workspace/icons";
-import { apiUrl } from "@/features/workspace/api-client";
+import { API_CONFIGURED, apiUrl } from "@/features/workspace/api-client";
 import { useWorkspace } from "@/features/workspace/use-workspace";
 
 const suggestions = [
@@ -42,7 +42,7 @@ export default function WorkspacePage() {
               <span className="status-dot" />
               {workspaceReady
                 ? readOnlyDemo ? "Sample workspace" : temporaryWorkspacesEnabled ? "Temporary workspace" : "Local workspace"
-                : apiStatus === "offline" ? "API offline" : apiStatus === "error" ? "API error" : "Connecting"}
+                : !API_CONFIGURED ? "API not hosted" : apiStatus === "offline" ? "API offline" : apiStatus === "error" ? "API error" : "Connecting"}
             </span>
             <button className="share-button" type="button" onClick={openShare}>
               <Icon name="share" size={17} />
@@ -104,7 +104,7 @@ export default function WorkspacePage() {
         {message && (
           <div className={"status-message" + (apiUnavailable ? " is-offline" : "")} role="status">
             <span>{message}</span>
-            {apiUnavailable && (
+            {apiUnavailable && API_CONFIGURED && (
               <button className="retry-button" type="button" onClick={() => { setMessage(""); setApiStatus("connecting"); setConnectionAttempt((attempt) => attempt + 1); }}>
                 Retry connection
               </button>
@@ -267,7 +267,7 @@ export default function WorkspacePage() {
         <footer className="page-footer">
           <Link className="footer-brand" href="/"><Icon name="document" size={17} /> Docwise</Link>
           <Link href="/">Project overview</Link>
-          <a href={apiUrl("/docs")} target="_blank" rel="noreferrer">API information</a>
+          {API_CONFIGURED && <a href={apiUrl("/docs")} target="_blank" rel="noreferrer">API information</a>}
         </footer>
       </div>
 
@@ -345,3 +345,4 @@ export default function WorkspacePage() {
     </main>
   );
 }
+

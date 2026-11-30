@@ -66,17 +66,13 @@ Open [http://localhost:3000](http://localhost:3000). The API health page is [htt
 
 The project is licensed under MIT; see [LICENSE](LICENSE). Commit the source code, lock files, public evaluation fixtures, and `.env.example`. Do not commit `api/.env`, API keys, `.venv`, `node_modules`, Chroma indexes, uploaded files, or eval reports. The root `.gitignore` excludes these local and generated files.
 
-CI runs the API tests and retrieval evaluations, plus frontend lint, type checks, and a production build. The API blueprint uses Render and deploys after checks pass. A successful frontend quality workflow triggers the Cloudflare Pages deployment workflow. The frontend is exported as static files; API requests go directly from the browser to the deployed FastAPI service.
+CI runs the API tests and retrieval evaluations, plus frontend lint, type checks, and a production build. A successful frontend quality workflow triggers deployment to GitHub Pages. The Pages website is free and hosts the static project overview and interface.
 
-### Deployment setup
+### GitHub Pages demo
 
-1. Push this repository to GitHub and connect it to Render. Create the API service from `render.yaml`; set `GEMINI_API_KEY` and `ALLOWED_ORIGINS` in the Render service environment. `ALLOWED_ORIGINS` must be the deployed Cloudflare Pages origin, such as `https://your-project.pages.dev`.
-2. Create a Cloudflare Pages project with the same name you will use for the GitHub variable below. Cloudflare Pages project names are unique, so use the exact name Cloudflare assigns.
-3. In GitHub, open **Settings → Secrets and variables → Actions**. Add variables `DOCWISE_API_URL` (the full Render API URL, for example `https://docwise-api.onrender.com`) and `CLOUDFLARE_PAGES_PROJECT_NAME` (the Pages project name).
-4. Add secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. Create a Cloudflare API token with permission to deploy to the selected Pages project. Keep the token in GitHub Secrets; never put it in the repository.
-5. Push a commit to `main`. GitHub Actions checks the code, deploys the API after its checks pass, and deploys the website after web quality checks pass.
+The GitHub Actions workflow builds the Next.js frontend as static files with the repository path (`/Docwise/`) and publishes it to GitHub Pages. To enable it once, open the repository's **Settings → Pages**, choose **GitHub Actions** under **Build and deployment**, and save. Push to `main` or manually run **Deploy to GitHub Pages** in the **Actions** tab.
 
-The hosted demo is intended for sample documents, not confidential or regulated files: visitor workspaces are temporary, and free hosting may sleep or restart.
+The public website URL is `https://tdgher0.github.io/Docwise/`. Share that link on GitHub or LinkedIn. GitHub Pages only serves static files; it does not run FastAPI, Gemini, document uploads, or RAG question answering. Therefore, the deployed `/workspace/` page explains that the API is not hosted in this free setup. Run the API and website locally to use uploads and question answering. No API key is included in the public build.
 
 ## Evaluation and quality checks
 
@@ -94,3 +90,4 @@ cd api
 ## Known limits
 
 The hosted demo uses temporary workspaces and in-memory rate limits. Request and provider events are emitted as JSON logs without question text, document contents, workspace tokens, or visitor IP addresses. Limits still reset on restart and are not shared between API instances. These features are intended for a small portfolio demonstration, not multi-instance commercial use. Before handling private business data, add authentication, durable shared file/vector storage, a persistent cross-instance rate-limit store, backups, alerting, and a privacy/security review. The request logs are a starting point, not a complete monitoring system.
+

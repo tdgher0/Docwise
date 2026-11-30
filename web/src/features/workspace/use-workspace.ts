@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import QRCode from "qrcode";
-import { API_BASE_URL, apiUrl } from "./api-client";
+import { API_BASE_URL, API_CONFIGURED, apiUrl } from "./api-client";
 import { clearWorkspaceToken, createWorkspaceToken, getWorkspaceToken, saveWorkspaceToken } from "./workspace-session";
 import type { ChatTurn, Citation, KnowledgeDocument } from "./types";
 
@@ -19,10 +19,12 @@ export function useWorkspace() {
   const [readOnlyDemo, setReadOnlyDemo] = useState(false);
   const [temporaryWorkspacesEnabled, setTemporaryWorkspacesEnabled] = useState(false);
   const [workspaceToken, setWorkspaceToken] = useState("");
-  const [apiStatus, setApiStatus] = useState<"connecting" | "ready" | "offline" | "error">("connecting");
+  const [apiStatus, setApiStatus] = useState<"connecting" | "ready" | "offline" | "error">(API_CONFIGURED ? "connecting" : "offline");
   const [connectionAttempt, setConnectionAttempt] = useState(0);
   const [uploadLimits, setUploadLimits] = useState({ documents: 3, fileBytes: 5 * 1024 * 1024, workspaceBytes: 15 * 1024 * 1024, pages: 40, idleSeconds: 600 });
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(API_CONFIGURED
+    ? ""
+    : "This GitHub Pages demo hosts the project website only. Document upload and question answering need the separate Docwise API service, which is not hosted in this free setup.");
   const [shareOpen, setShareOpen] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
   const [shareCopied, setShareCopied] = useState(false);
@@ -87,6 +89,22 @@ export function useWorkspace() {
   }
 
   useEffect(() => {
+    if (!API_CONFIGURED) {
+      const historyTimer = window.setTimeout(() => {
+        try {
+          const savedHistory = window.sessionStorage.getItem("knowledge-hub-chat-history");
+          if (savedHistory) {
+            const parsedHistory: unknown = JSON.parse(savedHistory);
+            if (Array.isArray(parsedHistory)) setHistory(parsedHistory as ChatTurn[]);
+          }
+        } catch {
+          setHistory([]);
+        }
+        setHistoryLoaded(true);
+      }, 0);
+      return () => window.clearTimeout(historyTimer);
+    }
+
     const controller = new AbortController();
     let didTimeOut = false;
     const connectionTimeout = window.setTimeout(() => {
@@ -341,3 +359,4 @@ export function useWorkspace() {
     clearHistory: () => setHistory([]),
   };
 }
+
