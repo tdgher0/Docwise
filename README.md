@@ -1,93 +1,146 @@
 # Docwise
 
-Docwise lets someone upload documents, ask questions about them, and check each answer against its source page.
+Docwise is a document question-answering project. Upload a text-based document, ask a question in plain language, and inspect the source page or passage used for the answer.
 
-## What it does
+**Live project overview:** [https://tdgher0.github.io/Docwise/](https://tdgher0.github.io/Docwise/)
 
-1. The browser uploads a PDF, Word document, text file, or Markdown file.
-2. The API extracts and splits the text, then indexes it in ChromaDB.
-3. A question searches for relevant passages. The answer service drafts a concise response from those passages.
-4. The page shows the source document and page or passage for checking.
+**Important:** GitHub Pages hosts the static project website only. It does not run the FastAPI service, Gemini, uploads, or RAG question answering. Run both services locally to use the complete app.
 
-The home page is `/`. The app is `/workspace`.
+## How the app works
 
-## Project layout
+1. The browser sends an uploaded PDF, DOCX, TXT, or Markdown document to the FastAPI service.
+2. The API extracts text, splits it into passages, creates local embeddings, and stores the passages in ChromaDB.
+3. A question is embedded and matched against document passages. Docwise uses retrieval and relevance checks to decide what evidence to send to the answer model.
+4. The model drafts an answer from the retrieved evidence. Docwise displays the source document and page or passage so the answer can be checked.
 
-```text
-api/
-  app/
-    routers/       HTTP endpoints grouped by feature
-    services/      document, search, workspace, and answer logic
-    settings.py    environment configuration
-    schemas.py     API request and response models
-    observability.py request IDs and privacy-conscious JSON logs
-  evals/           retrieval and answer evaluation tools
-  tests/           API tests
-  .env.example     safe configuration template
-web/
-  src/app/         Next.js routes and shared page styles
-  src/features/    workspace UI, state, types, and helpers
-  src/styles/      page-specific styles
-  package.json     frontend scripts and dependencies
-setup.ps1          installs the local development dependencies
-start-api.ps1      starts FastAPI on port 8000 (configurable)
-start-web.ps1      starts Next.js on port 3000
-```
+The default embedding provider is local Chroma ONNX (`all-MiniLM-L6-v2`). The default answer provider is Gemini; it needs a Gemini API key on the API server. The API also includes Ollama and OpenAI provider options, but the free GitHub Pages site does not host any of them.
 
-The API uses FastAPI and ChromaDB. Local text embeddings use Chroma’s ONNX `all-MiniLM-L6-v2` model. Gemini can generate answers when `GEMINI_API_KEY` is configured on the API server. The key must never go into frontend code or GitHub. PDF files must contain selectable text; OCR for scanned pages is not implemented. DOCX tables are flattened into text, so complex layouts may lose structure.
+## Run the complete app on Windows
 
-## Run on Windows
+### 1. Install prerequisites
 
-Install Python 3.11+ and Node.js 20.9+. Open PowerShell in the project folder and run:
+- Python 3.11 or newer
+- Node.js 20.9 or newer, which includes npm
+- Internet access for dependency installation and Gemini answers
+
+After installing Node.js, close and reopen PowerShell so `node` and `npm` are available on `PATH`.
+
+### 2. Install project dependencies
+
+Open PowerShell in the repository folder and run:
 
 ```powershell
 .\setup.ps1
 ```
 
-Create a local API configuration from the safe template if setup did not create one:
+This creates `api\.venv` and installs the locked Python dependencies there. It installs the web dependencies in `web\node_modules` using `npm ci` and creates `api\.env` from `api\.env.example` if the file does not exist. Python and Node use separate dependency managers, so the web packages are not stored inside the Python virtual environment.
+
+### 3. Configure the answer provider
+
+Open the private local API settings file:
 
 ```powershell
-Copy-Item api\.env.example api\.env
+notepad .\api\.env
 ```
 
-Add `GEMINI_API_KEY` to `api\.env` if you want AI-generated answers. Keep that file private. Start the API and website in two PowerShell windows from the project folder:
+For Gemini answers, set these values and add your key:
+
+```dotenv
+CHAT_PROVIDER=gemini
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_API_KEY=put-your-key-here
+```
+
+Keep the real key only in `api\.env` or a server-side secret setting. Never put it in frontend code, a `NEXT_PUBLIC_...` variable, GitHub, screenshots, or chat. Review the provider's current limits and billing terms before using a key. The API key is not included in this repository.
+
+### 4. Start the API
+
+Open a PowerShell window in the repository folder and run:
 
 ```powershell
 .\start-api.ps1
 ```
 
+Leave that window open. Confirm the API is running by opening [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health). The interactive API reference is [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
+
+### 5. Start the website
+
+Open a second PowerShell window in the repository folder and run:
+
 ```powershell
 .\start-web.ps1
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The API health page is [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health), and its interactive documentation is [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs). If Windows blocks that port, start the API with `.\start-api.ps1 -Port 8080`, set `NEXT_PUBLIC_API_URL=http://127.0.0.1:8080` in `web/.env.local`, and restart Next.js.
+Leave that window open and open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## GitHub CI/CD and deployment
+### 6. Use Docwise
 
-The project is licensed under MIT; see [LICENSE](LICENSE). Commit the source code, lock files, public evaluation fixtures, and `.env.example`. Do not commit `api/.env`, API keys, `.venv`, `node_modules`, Chroma indexes, uploaded files, or eval reports. The root `.gitignore` excludes these local and generated files.
+1. Open **Documents** and choose a PDF, DOCX, TXT, or Markdown (`.md`) file.
+2. Ask a question about information in the uploaded document.
+3. Read the answer, then check its source page or passage and quote.
+4. Remove a document from the Documents section when it is no longer needed.
 
-CI runs the API tests and retrieval evaluations, plus frontend lint, type checks, and a production build. A successful frontend quality workflow triggers deployment to GitHub Pages. The Pages website is free and hosts the static project overview and interface.
+The default per-file upload limit is 5 MB, and text extraction is limited to 40 pages per document. Scanned PDFs need OCR, which this project does not currently provide. Complex DOCX table layouts may not retain their original structure.
 
-### GitHub Pages demo
+### If the page says “API offline”
 
-The GitHub Actions workflow builds the Next.js frontend as static files with the repository path (`/Docwise/`) and publishes it to GitHub Pages. To enable it once, open the repository's **Settings → Pages**, choose **GitHub Actions** under **Build and deployment**, and save. Push to `main` or manually run **Deploy to GitHub Pages** in the **Actions** tab.
+The API and website run as separate processes. Check that the first PowerShell window is still running `start-api.ps1`, then open [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health). A healthy response is `{"status":"ok"}`. If you chose another API port, set `NEXT_PUBLIC_API_URL` to that address in `web\.env.local` and restart the website.
 
-The public website URL is `https://tdgher0.github.io/Docwise/`. Share that link on GitHub or LinkedIn. GitHub Pages only serves static files; it does not run FastAPI, Gemini, document uploads, or RAG question answering. Therefore, the deployed `/workspace/` page explains that the API is not hosted in this free setup. Run the API and website locally to use uploads and question answering. No API key is included in the public build.
+## Temporary workspace mode
 
-## Evaluation and quality checks
+For an anonymous, short-lived workspace on a **separately hosted API**, set `TEMPORARY_WORKSPACES_ENABLED=true` and `DEMO_READ_ONLY=false` in the API environment. This mode limits a workspace to 3 documents and 15 MB total by default, with a 5 MB per-file limit. Inactive workspaces expire after 10 minutes. Restarting the API clears temporary workspace data. The token in the browser session is a bearer credential; do not share it.
 
-The original retrieval eval checks evidence and abstention without a model API. A second public, synthetic fixture set compares dense retrieval, a small BM25 baseline, and reciprocal-rank fusion. It includes paraphrases, multi-fact questions, conflicting policy versions, embedded prompt injection, and unsupported questions. These are development benchmarks, not independent expert-reviewed results.
+This is not needed for the ordinary local setup. GitHub Pages cannot provide this API mode because it only serves static files.
 
-For answer review, the runner sends retrieved passages to Gemini and records the model, prompt version, sources, and reference facts. It verifies quote text against its source, but semantic correctness and faithfulness still require a human to fill in the review scores. See [api/evals/README.md](api/evals/README.md). GitHub Actions run API tests, retrieval evaluations, frontend lint, type checks, and a production build.
+## Repository layout
 
-Run the retrieval evaluation from PowerShell:
+```text
+api/
+  app/                 FastAPI routes, settings, middleware, and services
+  evals/               Retrieval and answer evaluation tools and fixtures
+  tests/               API settings and behavior tests
+  requirements.lock    Locked Python dependencies
+  .env.example         Safe local configuration template
+web/
+  src/app/             Landing page and document workspace routes
+  src/features/        Workspace UI, API client, session state, and citations
+  src/styles/          Page styles
+  package-lock.json    Locked Node.js dependencies
+.github/workflows/     CI, retrieval evaluations, and GitHub Pages deployment
+setup.ps1              Windows dependency setup
+start-api.ps1          Windows FastAPI launcher
+start-web.ps1          Windows Next.js launcher
+SECURITY.md             Security model, limitations, and vulnerability reporting
+```
+
+## Evaluation and code checks
+
+The retrieval evaluations use fictional, synthetic documents and do not need a model API key:
 
 ```powershell
 cd api
 .\.venv\Scripts\python.exe evals\run.py
+.\.venv\Scripts\python.exe evals\compare_retrieval.py
 ```
 
-## Known limits
+The optional answer review calls Gemini and can use provider quota:
 
-The hosted demo uses temporary workspaces and in-memory rate limits. Request and provider events are emitted as JSON logs without question text, document contents, workspace tokens, or visitor IP addresses. Limits still reset on restart and are not shared between API instances. These features are intended for a small portfolio demonstration, not multi-instance commercial use. Before handling private business data, add authentication, durable shared file/vector storage, a persistent cross-instance rate-limit store, backups, alerting, and a privacy/security review. The request logs are a starting point, not a complete monitoring system.
+```powershell
+.\.venv\Scripts\python.exe evals\run_answer_review.py
+```
 
+Read [api/evals/README.md](api/evals/README.md) for what the metrics mean and their limits. The GitHub workflows run API tests and deterministic retrieval evaluations, and frontend lint, type checking, and a production build. These project-authored synthetic checks are engineering signals, not independent proof of production accuracy.
+
+## GitHub Pages and sharing
+
+The repository is configured to publish the static frontend to [https://tdgher0.github.io/Docwise/](https://tdgher0.github.io/Docwise/). Web changes pushed to `main` run the frontend quality workflow and then deploy when it succeeds. You can share the Pages link on GitHub or LinkedIn. The site shows the project overview and a workspace shell; online document upload and answering require an API deployment that is not part of this free Pages setup.
+
+## Security and privacy
+
+Read [SECURITY.md](SECURITY.md) before using real documents, exposing the API, or reporting a vulnerability. This is a portfolio project and is not currently designed or audited for confidential, regulated, or business-critical data.
+
+Do not commit `.env` files, API keys, `.venv`, `node_modules`, local Chroma indexes, uploaded documents, or generated evaluation reports. The repository `.gitignore` excludes these files. If a key is accidentally published, revoke it with its provider and replace it; removing it from the latest commit alone does not make the exposed key safe.
+
+## License
+
+Docwise is licensed under the MIT License. See [LICENSE](LICENSE).
