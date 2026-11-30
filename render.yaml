@@ -1,0 +1,52 @@
+services:
+  - type: web
+    name: knowledge-hub-api
+    runtime: python
+    plan: free
+    rootDir: api
+    buildCommand: pip install --disable-pip-version-check -r requirements.lock
+    startCommand: python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DEMO_READ_ONLY
+        value: "false"
+      - key: TEMPORARY_WORKSPACES_ENABLED
+        value: "true"
+      - key: CHAT_PROVIDER
+        value: gemini
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: https://replace-with-your-vercel-domain.vercel.app
+      - key: ALLOWED_HOSTS
+        value: knowledge-hub-api.onrender.com
+      - key: DEMO_QUESTION_LIMIT_PER_WINDOW
+        value: "10"
+      - key: DEMO_QUESTION_WINDOW_SECONDS
+        value: "600"
+      - key: DEMO_QUESTION_DAILY_LIMIT
+        value: "100"
+      - key: MAX_UPLOAD_BYTES
+        value: "5242880"
+      - key: MAX_DOCUMENTS_PER_WORKSPACE
+        value: "3"
+      - key: MAX_WORKSPACE_STORAGE_BYTES
+        value: "15728640"
+      - key: MAX_DOCUMENT_PAGES
+        value: "40"
+      - key: MAX_DOCUMENT_CHARACTERS
+        value: "250000"
+      - key: MAX_DOCUMENT_CHUNKS
+        value: "300"
+      - key: MAX_ACTIVE_WORKSPACES
+        value: "5"
+      - key: WORKSPACE_IDLE_SECONDS
+        value: "600"
+      - key: WORKSPACE_CLEANUP_INTERVAL_SECONDS
+        value: "30"
+      - key: CHROMA_PATH
+        value: /tmp/knowledge-hub-chroma

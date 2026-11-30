@@ -1,0 +1,16 @@
+Acme Studio Sample Employee Handbook
+====================================
+
+This fictional handbook is sample data for testing the Enterprise AI Knowledge Hub. It does not describe a real company's rules.
+
+Parental leave
+--------------
+Full-time employees who have worked at Acme Studio for at least six months may take up to twelve weeks of paid parental leave after the birth, adoption, or foster placement of a child. The leave can be taken by either parent. Employees should tell their manager and the People team at least thirty days before the expected leave when possible. The People team can explain how benefits and the return-to-work plan are handled.
+
+Requesting software access
+--------------------------
+Employees request new software access through the internal Help Desk form. Include the software name, the business reason, and the level of access needed. The employee's manager approves the request first. Requests for production systems or customer data also need approval from the system owner. Access is provided after the required approvals and security training are complete. Employees must use multi-factor authentication for company accounts.
+
+Working remotely
+----------------
+Acme Studio employees may work remotely up to three days each week. Teams agree on shared in-office days with their manager. Employees working with confidential company information must use a company-managed device, connect through the company VPN when accessing internal systems, and lock their screen when away from the computer. Contact IT if a device is lost or a security warning appears.

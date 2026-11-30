@@ -1,0 +1,37 @@
+name: Retrieval evals
+
+on:
+  pull_request:
+    paths:
+      - "api/**"
+      - ".github/workflows/retrieval-evals.yml"
+  push:
+    branches: [main]
+    paths:
+      - "api/**"
+      - ".github/workflows/retrieval-evals.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  retrieval-evals:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: api/requirements.lock
+      - name: Install locked API dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements.lock
+      - name: Run API settings safety tests
+        run: python -m unittest discover -s tests
+      - name: Run retrieval evals
+        run: python evals/run.py
+      - name: Compare dense, keyword, and hybrid retrieval
+        run: python evals/compare_retrieval.py

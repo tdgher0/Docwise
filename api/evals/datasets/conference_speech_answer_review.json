@@ -1,0 +1,26 @@
+[
+  {
+    "id": "conference-speech-overview",
+    "question": "What is the speech about?",
+    "answerable": true,
+    "category": "document_overview",
+    "reference_answer": "The speech argues that affordable, reliable internet access is essential infrastructure. It proposes strengthening libraries as digital access points and having local organizations plan together, with progress measured by how access improves people's daily lives.",
+    "expected_facts": [
+      "Reliable internet is essential public infrastructure",
+      "Libraries can provide digital access and training",
+      "Communities should measure real-life outcomes"
+    ]
+  },
+  {
+    "id": "conference-speech-overview-typo",
+    "question": "Ehat is the speech about?",
+    "answerable": true,
+    "category": "document_overview_typo",
+    "reference_answer": "The speech argues that affordable, reliable internet access is essential infrastructure. It proposes strengthening libraries as digital access points and having local organizations plan together, with progress measured by how access improves people's daily lives.",
+    "expected_facts": [
+      "Reliable internet is essential public infrastructure",
+      "Libraries can provide digital access and training",
+      "Communities should measure real-life outcomes"
+    ]
+  }
+]

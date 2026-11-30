@@ -1,0 +1,7 @@
+Northstar Security Addendum (fictional evaluation data)
+
+Account security
+Employees must use multi-factor authentication for company accounts. Passwords must not be shared with colleagues. Report suspected phishing messages to the Security team using the Report Phishing button.
+
+Lost or unsafe devices
+If a company device is lost, contact IT immediately. If a security warning appears, stop using the affected device and contact IT. Do not send company files to personal email accounts.
