@@ -1,9 +1,14 @@
 services:
   - type: web
-    name: knowledge-hub-api
+    name: docwise-api
     runtime: python
     plan: free
     rootDir: api
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - api/**
+        - render.yaml
     buildCommand: pip install --disable-pip-version-check -r requirements.lock
     startCommand: python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
@@ -21,9 +26,9 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: ALLOWED_ORIGINS
-        value: https://replace-with-your-vercel-domain.vercel.app
+        sync: false
       - key: ALLOWED_HOSTS
-        value: knowledge-hub-api.onrender.com
+        value: docwise-api.onrender.com
       - key: DEMO_QUESTION_LIMIT_PER_WINDOW
         value: "10"
       - key: DEMO_QUESTION_WINDOW_SECONDS

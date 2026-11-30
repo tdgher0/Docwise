@@ -8,6 +8,7 @@ node_modules/
 .vercel/
 dist/
 build/
+out/
 work/
 __pycache__/
 *.py[cod]

@@ -62,11 +62,21 @@ Add `GEMINI_API_KEY` to `api\.env` if you want AI-generated answers. Keep that f
 
 Open [http://localhost:3000](http://localhost:3000). The API health page is [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health), and its interactive documentation is [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs). If Windows blocks that port, start the API with `.\start-api.ps1 -Port 8080`, set `NEXT_PUBLIC_API_URL=http://127.0.0.1:8080` in `web/.env.local`, and restart Next.js.
 
-## GitHub and deployment
+## GitHub CI/CD and deployment
 
 The project is licensed under MIT; see [LICENSE](LICENSE). Commit the source code, lock files, public evaluation fixtures, and `.env.example`. Do not commit `api/.env`, API keys, `.venv`, `node_modules`, Chroma indexes, uploaded files, or eval reports. The root `.gitignore` excludes these local and generated files.
 
-For the portfolio deployment, the repository includes a Render API blueprint and GitHub Actions workflows. Configure the API provider key as a secret on the API host and set the frontend API URL and allowed origin for the deployed domains. The hosted demo is intended for sample documents, not confidential or regulated files: visitor workspaces are temporary, and free hosting may sleep or restart.
+CI runs the API tests and retrieval evaluations, plus frontend lint, type checks, and a production build. The API blueprint uses Render and deploys after checks pass. A successful frontend quality workflow triggers the Cloudflare Pages deployment workflow. The frontend is exported as static files; API requests go directly from the browser to the deployed FastAPI service.
+
+### Deployment setup
+
+1. Push this repository to GitHub and connect it to Render. Create the API service from `render.yaml`; set `GEMINI_API_KEY` and `ALLOWED_ORIGINS` in the Render service environment. `ALLOWED_ORIGINS` must be the deployed Cloudflare Pages origin, such as `https://your-project.pages.dev`.
+2. Create a Cloudflare Pages project with the same name you will use for the GitHub variable below. Cloudflare Pages project names are unique, so use the exact name Cloudflare assigns.
+3. In GitHub, open **Settings → Secrets and variables → Actions**. Add variables `DOCWISE_API_URL` (the full Render API URL, for example `https://docwise-api.onrender.com`) and `CLOUDFLARE_PAGES_PROJECT_NAME` (the Pages project name).
+4. Add secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. Create a Cloudflare API token with permission to deploy to the selected Pages project. Keep the token in GitHub Secrets; never put it in the repository.
+5. Push a commit to `main`. GitHub Actions checks the code, deploys the API after its checks pass, and deploys the website after web quality checks pass.
+
+The hosted demo is intended for sample documents, not confidential or regulated files: visitor workspaces are temporary, and free hosting may sleep or restart.
 
 ## Evaluation and quality checks
 

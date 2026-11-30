@@ -1,0 +1,51 @@
+name: Deploy web to Cloudflare Pages
+
+on:
+  workflow_run:
+    workflows: ["Web quality"]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Check deployment settings
+        env:
+          API_URL: ${{ vars.DOCWISE_API_URL }}
+          PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT_NAME }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          test -n "$API_URL" || { echo "Set repository variable DOCWISE_API_URL."; exit 1; }
+          test -n "$PAGES_PROJECT" || { echo "Set repository variable CLOUDFLARE_PAGES_PROJECT_NAME."; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Set repository secret CLOUDFLARE_ACCOUNT_ID."; exit 1; }
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "Set repository secret CLOUDFLARE_API_TOKEN."; exit 1; }
+      - name: Build static website
+        env:
+          NEXT_PUBLIC_API_URL: ${{ vars.DOCWISE_API_URL }}
+        run: npm run build
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy out --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT_NAME }} --branch=main
