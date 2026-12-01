@@ -32,6 +32,6 @@ jobs:
       - name: Run API settings safety tests
         run: python -m unittest discover -s tests
       - name: Run retrieval evals
-        run: python evals/run.py
+        run: python -m evals.run
       - name: Compare dense, keyword, and hybrid retrieval
-        run: python evals/compare_retrieval.py
+        run: python -m evals.compare_retrieval
