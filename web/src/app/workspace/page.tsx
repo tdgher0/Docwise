@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { conciseCitations } from "@/features/workspace/citations";
 import { Icon } from "@/features/workspace/icons";
@@ -15,17 +16,26 @@ const suggestions = [
 
 export default function WorkspacePage() {
   const {
-    question, setQuestion, currentQuestion, documents, answer, citations, history,
+    question, setQuestion, currentQuestion, documents, history, updatingTurnId,
     asking, uploading, readOnlyDemo, temporaryWorkspacesEnabled, workspaceToken,
     apiStatus, setApiStatus, setMessage, setConnectionAttempt,
     uploadLimits, message, shareOpen, setShareOpen, shareUrl, shareCopied, qrError,
-    fileInput, qrCanvas, shareCloseButton, answerPanel, busy, workspaceReady, uploadDisabled,
+    fileInput, qrCanvas, shareCloseButton, conversationEnd, busy, workspaceReady, uploadDisabled,
     openShare, copyShareLink, downloadQrCode, askQuestion, uploadFile, deleteDocument, clearHistory,
-    removeHistoryItem,
+    updateQuestion,
   } = useWorkspace();
+  const [editingTurnId, setEditingTurnId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState("");
   const apiUnavailable = apiStatus === "offline" || apiStatus === "error";
+
+  async function saveQuestionEdit(id: string) {
+    if (await updateQuestion(id, editDraft)) {
+      setEditingTurnId(null);
+      setEditDraft("");
+    }
+  }
   return (
-    <main className="app-shell" id="home">
+    <main className="app-shell workspace-shell" id="home">
       <header className="site-header">
         <div className="header-inner">
           <Link className="brand" href="/" aria-label="Docwise home">
@@ -35,7 +45,7 @@ export default function WorkspacePage() {
           <nav className="main-nav" aria-label="Main navigation">
             <a href="#ask">Ask</a>
             <a href="#library">Documents <span className="nav-count">{documents.length}</span></a>
-            <a href="#history">Recent questions</a>
+            <a href="#history">Conversation</a>
           </nav>
           <div className="header-actions">
             <span className={"status-pill" + (apiUnavailable ? " is-offline" : "")}>
@@ -52,144 +62,45 @@ export default function WorkspacePage() {
         </div>
       </header>
 
-      <div className="content-wrap">
-        <div className="workspace-grid">
-          <section className="ask-card" id="ask" aria-labelledby="ask-title">
-            <div className="card-heading">
+      <div className="content-wrap workspace-wrap">
+        <div className="workspace-layout">
+          <aside className="documents-sidebar" id="library" aria-labelledby="library-title">
+            <div className="sidebar-heading">
               <div>
-                <h2 id="ask-title">Ask your documents</h2>
-                <p>Get a draft answer and inspect the passages behind it.</p>
+                <p className="eyebrow">WORKSPACE</p>
+                <h2 id="library-title">Documents <span>{documents.length}</span></h2>
               </div>
             </div>
-            <form className="question-form" onSubmit={askQuestion}>
-              <label className="sr-only" htmlFor="question">Ask your documents a question</label>
-              <textarea
-                id="question"
-                name="question"
-                placeholder="For example, what is the parental leave policy?"
-                rows={4}
-                value={question}
-                onChange={(event) => setQuestion(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.shiftKey) {
-                    event.preventDefault();
-                    if (!busy && workspaceReady && (!temporaryWorkspacesEnabled || workspaceToken)) {
-                      event.currentTarget.form?.requestSubmit();
-                    }
-                  }
-                }}
-              />
-              <div className="question-footer">
-                <span className="input-hint">Press <kbd>Enter</kbd> to search · <kbd>Shift + Enter</kbd> for a new line</span>
-                <button className="ask-button" type="submit" disabled={busy || !workspaceReady || (temporaryWorkspacesEnabled && !workspaceToken)}>
-                  {asking ? "Searching…" : "Find an answer"}
-                  <Icon name="search" size={17} />
-                </button>
-              </div>
-            </form>
-            <div className="suggestion-block">
-              <p className="suggestion-label">Need an idea?</p>
-              <div className="suggestion-row">
-                {suggestions.map((suggestion) => (
-                  <button className="suggestion-chip" key={suggestion} type="button" onClick={() => setQuestion(suggestion)}>
-                    {suggestion}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </section>
 
-        </div>
-
-        {message && (
-          <div className={"status-message" + (apiUnavailable ? " is-offline" : "")} role="status">
-            <span>{message}</span>
-            {apiUnavailable && API_CONFIGURED && (
-              <button className="retry-button" type="button" onClick={() => { setMessage(""); setApiStatus("connecting"); setConnectionAttempt((attempt) => attempt + 1); }}>
-                Retry connection
-              </button>
-            )}
-          </div>
-        )}
-
-        {(answer || citations.length > 0) ? (
-          <section className="answer-section has-answer" id="answer" ref={answerPanel} aria-live="polite" aria-labelledby="answer-title">
-            <div className="answer-section-heading">
-              <div>
-                <h2 id="answer-title">Answer</h2>
-                <p>Drafted from matching passages. Check the sources below.</p>
-              </div>
-              {citations.length > 0 && <span className="citation-count">{citations.length} {citations.length === 1 ? "source" : "sources"}</span>}
-            </div>
-            <article className="answer-card">
-              {currentQuestion && <div className="question-echo"><span>Your question</span><p>{currentQuestion}</p></div>}
-              {answer ? (
-                <p className="answer-text">{answer}</p>
-              ) : (
-                <p className="answer-text muted-answer">Relevant passages were found, but the answer service could not respond. Please try again in a moment.</p>
-              )}
-              {citations.length > 0 && (
-                <div className="citation-list">
-                  <h3>Sources</h3>
-                  {conciseCitations(citations).map((citation) => (
-                    <article className="citation-row" key={citation.chunk_id}>
-                      <Icon name="document" size={17} />
-                      <strong>{citation.source}</strong>
-                      <span>{citation.page_number ? "Page " + citation.page_number : "Passage " + (Number(citation.chunk_index) + 1)}</span>
-                    </article>
-                  ))}
+            <div className="sidebar-document-list">
+              {!documents.length ? (
+                <div className="sidebar-empty">
+                  <Icon name="document" size={20} />
+                  <strong>No documents yet</strong>
+                  <span>Add a file to start asking questions.</span>
                 </div>
-              )}
-            </article>
-          </section>
-        ) : asking ? (
-          <section className="answer-section is-working" id="answer" aria-live="polite">
-            <div className="working-indicator" />
-            <span>Searching your documents…</span>
-          </section>
-        ) : null}
-
-        <section className="library-card" id="library" aria-labelledby="library-title">
-            <div className="card-heading library-heading">
-              <div>
-                <h2 id="library-title">Your documents</h2>
-                <p>{documents.length} {documents.length === 1 ? "document" : "documents"} in this workspace</p>
-              </div>
+              ) : documents.map((document) => {
+                const extension = document.filename.split(".").pop()?.toUpperCase() ?? "TXT";
+                const color = extension === "PDF" ? "rose" : extension === "DOCX" ? "blue" : "violet";
+                return (
+                  <article className="document-row" key={document.source_id}>
+                    <span className={"file-icon " + color}>{extension.slice(0, 3)}</span>
+                    <span className="document-info">
+                      <strong title={document.filename}>{document.filename}</strong>
+                      <span>{document.chunks} searchable {document.chunks === 1 ? "passage" : "passages"}</span>
+                    </span>
+                    {!readOnlyDemo && (
+                      <button className="remove-button" type="button" onClick={() => void deleteDocument(document.source_id)} aria-label={"Remove " + document.filename}>
+                        Remove
+                      </button>
+                    )}
+                  </article>
+                );
+              })}
             </div>
-
-            {!documents.length && (
-              <div className="library-empty">
-                <span className="empty-file"><Icon name="document" size={23} /></span>
-                <strong>Your library is empty</strong>
-                <p>Add a document to start asking questions.</p>
-              </div>
-            )}
-
-            {documents.length > 0 && (
-              <div className="documents-list">
-                {documents.map((document) => {
-                  const extension = document.filename.split(".").pop()?.toUpperCase() ?? "TXT";
-                  const color = extension === "PDF" ? "rose" : extension === "DOCX" ? "blue" : "violet";
-                  return (
-                    <article className="document-row" key={document.source_id}>
-                      <span className={"file-icon " + color}>{extension.slice(0, 3)}</span>
-                      <span className="document-info">
-                        <strong title={document.filename}>{document.filename}</strong>
-                        <span>{document.chunks} searchable {document.chunks === 1 ? "passage" : "passages"}</span>
-                      </span>
-                      {!readOnlyDemo && (
-                        <button className="remove-button" type="button" onClick={() => void deleteDocument(document.source_id)} aria-label={"Remove " + document.filename}>
-                          Remove
-                        </button>
-                      )}
-                    </article>
-                  );
-                })}
-              </div>
-            )}
 
             {!readOnlyDemo ? (
-              <div className="upload-area">
+              <div className="sidebar-upload">
                 <input
                   ref={fileInput}
                   type="file"
@@ -215,60 +126,154 @@ export default function WorkspacePage() {
             {temporaryWorkspacesEnabled && !readOnlyDemo && (
               <p className="privacy-note">
                 <Icon name="clock" size={16} />
-                <span>Files are private to this browser session and clear after {Math.round(uploadLimits.idleSeconds / 60)} minutes of inactivity. Please avoid confidential files.</span>
+                <span>Files clear after {Math.round(uploadLimits.idleSeconds / 60)} minutes without activity. Avoid confidential files.</span>
               </p>
             )}
-          </section>
+            <footer className="sidebar-footer">
+              <Link href="/">Project overview</Link>
+              {API_CONFIGURED && <a href={apiUrl("/docs")} target="_blank" rel="noreferrer">API information</a>}
+            </footer>
+          </aside>
 
-        <section className="history-section" id="history" aria-labelledby="history-title">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">YOUR SESSION</p>
-              <h2 id="history-title">Recent questions</h2>
-            </div>
-            {history.length > 0 && (
-              <button className="clear-history" type="button" onClick={clearHistory}>Clear history</button>
+          <section className="chat-main" aria-labelledby="ask-title">
+            {message && (
+              <div className={"status-message chat-status" + (apiUnavailable ? " is-offline" : "")} role="status">
+                <span>{message}</span>
+                {apiUnavailable && API_CONFIGURED && (
+                  <button className="retry-button" type="button" onClick={() => { setMessage(""); setApiStatus("connecting"); setConnectionAttempt((attempt) => attempt + 1); }}>
+                    Retry connection
+                  </button>
+                )}
+              </div>
             )}
-          </div>
-          {history.length > 0 ? (
-            <div className="history-list">
-              {history.map((turn) => (
-                <div className="history-entry" key={turn.id}>
-                  <details className="history-item">
-                    <summary>
-                      <span>{turn.question}</span>
-                      <span className="history-count">{turn.sources.length} {turn.sources.length === 1 ? "source" : "sources"}</span>
-                    </summary>
-                    <div className="history-answer">
-                      <p>{turn.answer || "The answer service could not respond. Try asking again."}</p>
-                      {conciseCitations(turn.sources).map((source) => (
-                        <span className="history-source" key={source.chunk_id}>
-                          {source.source} · {source.page_number ? "Page " + source.page_number : "Passage " + (Number(source.chunk_index) + 1)}
-                        </span>
+
+            <div className="chat-heading" id="ask">
+              <h1 id="ask-title">Ask your documents</h1>
+              <p>Answers stay in this session. Check the source shown under each response.</p>
+              {history.length > 0 && <button className="clear-history" type="button" onClick={clearHistory}>Clear conversation</button>}
+            </div>
+
+            <div className="conversation-scroll" id="history" aria-label="Conversation" aria-live="polite">
+              {history.length > 0 ? (
+                <div className="chat-transcript">
+                  {[...history].reverse().map((turn) => (
+                    <article className="chat-turn" key={turn.id}>
+                      <div className="chat-user-row">
+                        {editingTurnId === turn.id ? (
+                          <div className="question-edit-panel">
+                            <label className="sr-only" htmlFor={`edit-question-${turn.id}`}>Edit question</label>
+                            <textarea
+                              id={`edit-question-${turn.id}`}
+                              rows={2}
+                              value={editDraft}
+                              disabled={asking}
+                              onChange={(event) => setEditDraft(event.target.value)}
+                              autoFocus
+                            />
+                            <div className="question-edit-actions">
+                              <button className="question-edit-cancel" type="button" disabled={asking} onClick={() => { setEditingTurnId(null); setEditDraft(""); }}>Cancel</button>
+                              <button className="ask-button question-edit-submit" type="button" disabled={busy} onClick={() => void saveQuestionEdit(turn.id)}>
+                                {updatingTurnId === turn.id ? "Updating…" : "Update answer"}
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <p>{turn.question}</p>
+                            <button
+                              className="question-edit-button"
+                              type="button"
+                              disabled={busy}
+                              aria-label={`Edit question: ${turn.question}`}
+                              onClick={() => { setEditDraft(turn.question); setEditingTurnId(turn.id); }}
+                            >Edit</button>
+                          </>
+                        )}
+                      </div>
+                      <div className="chat-response-row">
+                        <span className="chat-avatar assistant-avatar" aria-hidden="true"><Icon name="document" size={17} /></span>
+                        <div className="chat-response-content">
+                          <span className="assistant-label">DOCWISE</span>
+                          {updatingTurnId === turn.id ? (
+                            <div className="pending-response"><span className="working-indicator" /> Updating this answer…</div>
+                          ) : <p className="chat-answer-text">{turn.answer || "The answer service could not respond. Try asking again."}</p>}
+                          {updatingTurnId !== turn.id && turn.sources.length > 0 && (
+                            <div className="chat-citations" aria-label="Sources">
+                              {conciseCitations(turn.sources).map((source) => (
+                                <span className="chat-source" key={source.chunk_id}>
+                                  <Icon name="document" size={14} />
+                                  <strong>{source.source}</strong>
+                                  <span>{source.page_number ? "Page " + source.page_number : "Passage " + (Number(source.chunk_index) + 1)}</span>
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <div className="chat-welcome">
+                  <span className="welcome-mark"><Icon name="document" size={23} /></span>
+                  <h2>What would you like to find?</h2>
+                  <p>Add a document on the left, then ask a question about it.</p>
+                  {documents.length > 0 && (
+                    <div className="suggestion-row">
+                      {suggestions.map((suggestion) => (
+                        <button className="suggestion-chip" key={suggestion} type="button" onClick={() => setQuestion(suggestion)}>
+                          {suggestion}
+                        </button>
                       ))}
                     </div>
-                  </details>
-                  <button
-                    className="history-remove-button"
-                    type="button"
-                    aria-label={"Remove question: " + turn.question}
-                    onClick={() => removeHistoryItem(turn.id)}
-                  >
-                    Remove
+                  )}
+                </div>
+              )}
+
+              {asking && currentQuestion && (
+                <article className="chat-turn pending-turn">
+                  <div className="chat-user-row">
+                    <p>{currentQuestion}</p>
+                  </div>
+                  <div className="chat-response-row">
+                    <span className="chat-avatar assistant-avatar" aria-hidden="true"><Icon name="document" size={17} /></span>
+                    <div className="pending-response"><span className="working-indicator" /> Searching your documents…</div>
+                  </div>
+                </article>
+              )}
+              <div ref={conversationEnd} aria-hidden="true" />
+            </div>
+
+            <div className="composer-dock">
+              <form className="question-form" onSubmit={askQuestion}>
+                <label className="sr-only" htmlFor="question">Ask your documents a question</label>
+                <textarea
+                  id="question"
+                  name="question"
+                  placeholder="Ask a question about your files…"
+                  rows={1}
+                  value={question}
+                  onChange={(event) => setQuestion(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && !event.shiftKey) {
+                      event.preventDefault();
+                      if (!busy && workspaceReady && (!temporaryWorkspacesEnabled || workspaceToken)) {
+                        event.currentTarget.form?.requestSubmit();
+                      }
+                    }
+                  }}
+                />
+                <div className="question-footer">
+                  <span className="input-hint">Press <kbd>Enter</kbd> to search · <kbd>Shift + Enter</kbd> for a new line</span>
+                  <button className="ask-button" type="submit" disabled={busy || !workspaceReady || (temporaryWorkspacesEnabled && !workspaceToken)}>
+                    {asking ? "Searching…" : "Ask"}
+                    <Icon name="search" size={17} />
                   </button>
                 </div>
-              ))}
+              </form>
             </div>
-          ) : (
-            <p className="history-empty">Your questions will appear here while this browser session is open.</p>
-          )}
-        </section>
-
-        <footer className="page-footer">
-          <Link className="footer-brand" href="/"><Icon name="document" size={17} /> Docwise</Link>
-          <Link href="/">Project overview</Link>
-          {API_CONFIGURED && <a href={apiUrl("/docs")} target="_blank" rel="noreferrer">API information</a>}
-        </footer>
+          </section>
+        </div>
       </div>
 
       {shareOpen && (
@@ -321,7 +326,7 @@ export default function WorkspacePage() {
           <strong>Docwise</strong>
           <span>Session record</span>
         </header>
-        {history.map((turn, index) => (
+        {[...history].reverse().map((turn, index) => (
           <article className="print-question-page" key={turn.id}>
             <p className="print-question-number">QUESTION {String(index + 1).padStart(2, "0")}</p>
             <h1>{turn.question}</h1>

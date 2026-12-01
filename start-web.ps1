@@ -21,7 +21,7 @@ if ($NodeCommand) {
 
 Push-Location $WebDir
 try {
-    & $Node $NextCli dev
+    & $Node $NextCli dev --hostname 127.0.0.1
     if ($LASTEXITCODE -ne 0) { throw "The Next.js development server stopped with an error." }
 } finally {
     Pop-Location

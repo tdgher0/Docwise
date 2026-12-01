@@ -12,6 +12,15 @@ from ..settings import settings
 
 PROMPT_VERSION = "grounded-json-v3"
 
+_QUERY_STOP_WORDS = {
+    "a", "about", "after", "also", "an", "and", "are", "as", "at", "be", "can",
+    "could", "did", "do", "does", "each", "for", "from", "get", "give", "have",
+    "how", "i", "in", "is", "it", "me", "my", "of", "on", "or", "say", "should",
+    "tell", "that", "the", "their", "them", "these", "this", "to", "up", "us", "was",
+    "we", "what", "when", "where", "which", "who", "why", "will", "with", "would",
+    "you", "your", "company", "employee", "employees", "handbook", "policy",
+}
+
 
 def _parse_answer_payload(output_text: str) -> tuple[str, list[dict[str, str]]]:
     """Reject malformed model output instead of presenting it as a grounded answer."""

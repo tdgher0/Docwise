@@ -1,6 +1,13 @@
 /* Lightweight product introduction at /. */
 .landing-shell { min-height: 100vh; }
-.landing-header .header-inner { gap: 28px; }
+.landing-header .landing-header-inner {
+  width: 100%;
+  max-width: none;
+  min-height: 64px;
+  margin: 0;
+  padding: 0 18px;
+  gap: 28px;
+}
 .landing-nav {
   display: flex;
   align-items: center;
@@ -168,7 +175,7 @@
 }
 
 @media (max-width: 600px) {
-  .landing-header .header-inner { width: calc(100% - 30px); min-height: 66px; gap: 12px; }
+  .landing-header .landing-header-inner { width: 100%; min-height: 62px; padding: 0 12px; gap: 10px; }
   .landing-nav-cta { min-height: 38px; margin-left: auto; padding: 0 11px; font-size: 12px; }
   .landing-content { width: calc(100% - 34px); }
   .landing-hero { gap: 28px; padding: 43px 0 40px; }

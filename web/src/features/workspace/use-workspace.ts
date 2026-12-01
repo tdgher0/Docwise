@@ -10,11 +10,10 @@ export function useWorkspace() {
   const [question, setQuestion] = useState("");
   const [currentQuestion, setCurrentQuestion] = useState("");
   const [documents, setDocuments] = useState<KnowledgeDocument[]>([]);
-  const [answer, setAnswer] = useState("");
-  const [citations, setCitations] = useState<Citation[]>([]);
   const [history, setHistory] = useState<ChatTurn[]>([]);
   const [historyLoaded, setHistoryLoaded] = useState(false);
   const [asking, setAsking] = useState(false);
+  const [updatingTurnId, setUpdatingTurnId] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [readOnlyDemo, setReadOnlyDemo] = useState(false);
   const [temporaryWorkspacesEnabled, setTemporaryWorkspacesEnabled] = useState(false);
@@ -32,7 +31,7 @@ export function useWorkspace() {
   const fileInput = useRef<HTMLInputElement>(null);
   const qrCanvas = useRef<HTMLCanvasElement>(null);
   const shareCloseButton = useRef<HTMLButtonElement>(null);
-  const answerPanel = useRef<HTMLElement>(null);
+  const conversationEnd = useRef<HTMLDivElement>(null);
   const busy = asking || uploading;
   const workspaceReady = apiStatus === "ready";
   const uploadDisabled = busy || !workspaceReady || (temporaryWorkspacesEnabled && (!workspaceToken || documents.length >= uploadLimits.documents));
@@ -216,18 +215,19 @@ export function useWorkspace() {
     }
   }, [history, historyLoaded]);
 
-  async function askQuestion(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const askedQuestion = question.trim();
+  useEffect(() => {
+    conversationEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [history.length, asking]);
+
+  async function requestAnswer(askedQuestion: string, turnId?: string): Promise<boolean> {
     if (askedQuestion.length < 3) {
       setMessage("Enter a question with at least 3 characters.");
-      return;
+      return false;
     }
     setAsking(true);
     setMessage("");
-    setCurrentQuestion(askedQuestion);
-    setAnswer("");
-    setCitations([]);
+    setUpdatingTurnId(turnId ?? null);
+    setCurrentQuestion(turnId ? "" : askedQuestion);
     try {
       const response = await fetch(apiUrl("/questions/answer"), {
         method: "POST",
@@ -244,29 +244,33 @@ export function useWorkspace() {
           : payload.detail ?? "Search failed. Try again.");
       const answerText = payload.answer ?? "";
       const answerSources = (payload.sources ?? []) as Citation[];
-      setAnswer(answerText);
-      setCitations(answerSources);
-      window.setTimeout(() => answerPanel.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 80);
-      setHistory((current) =>
-        [
-          {
-            id: `${Date.now()}`,
-            question: askedQuestion,
-            answer: answerText,
-            sources: answerSources,
-          },
-          ...current,
-        ].slice(0, 15),
-      );
+      window.setTimeout(() => conversationEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 80);
+      setHistory((current) => turnId
+        ? current.map((turn) => turn.id === turnId
+          ? { ...turn, question: askedQuestion, answer: answerText, sources: answerSources }
+          : turn)
+        : [{ id: `${Date.now()}`, question: askedQuestion, answer: answerText, sources: answerSources }, ...current]);
+      return true;
     } catch (error) {
       setMessage(
         error instanceof Error
           ? error.message
           : "Could not reach the API. Check that it is running.",
       );
+      return false;
     } finally {
       setAsking(false);
+      setUpdatingTurnId(null);
     }
+  }
+
+  async function askQuestion(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await requestAnswer(question.trim());
+  }
+
+  async function updateQuestion(id: string, updatedQuestion: string) {
+    return requestAnswer(updatedQuestion.trim(), id);
   }
 
   async function uploadFile(event: ChangeEvent<HTMLInputElement>) {
@@ -322,9 +326,6 @@ export function useWorkspace() {
       setDocuments((current) =>
         current.filter((document) => document.source_id !== sourceId),
       );
-      setCitations((current) =>
-        current.filter((citation) => citation.source_id !== sourceId),
-      );
       setHistory((current) =>
         current.map((turn) => ({
           ...turn,
@@ -343,19 +344,13 @@ export function useWorkspace() {
     }
   }
 
-  function removeHistoryItem(id: string) {
-    setHistory((current) => current.filter((turn) => turn.id !== id));
-  }
-
-
   return {
-    question, setQuestion, currentQuestion, documents, answer, citations, history,
+    question, setQuestion, currentQuestion, documents, history, updatingTurnId,
     asking, uploading, readOnlyDemo, temporaryWorkspacesEnabled, workspaceToken,
     apiStatus, setApiStatus, setMessage, setConnectionAttempt,
     uploadLimits, message, shareOpen, setShareOpen, shareUrl, shareCopied, qrError,
-    fileInput, qrCanvas, shareCloseButton, answerPanel, busy, workspaceReady, uploadDisabled,
-    openShare, copyShareLink, downloadQrCode, askQuestion, uploadFile, deleteDocument,
-    removeHistoryItem,
+    fileInput, qrCanvas, shareCloseButton, conversationEnd, busy, workspaceReady, uploadDisabled,
+    openShare, copyShareLink, downloadQrCode, askQuestion, updateQuestion, uploadFile, deleteDocument,
     clearHistory: () => setHistory([]),
   };
 }
