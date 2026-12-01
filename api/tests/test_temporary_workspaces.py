@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from time import monotonic
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
@@ -195,7 +196,7 @@ class TemporaryWorkspaceApiTests(unittest.TestCase):
                     headers={"X-Workspace-Token": token},
                     files={"file": ("policy.txt", b"Eligible staff may take twelve weeks of parental leave.", "text/plain")},
                 )
-                workspace.last_activity = 0
+                workspace.last_activity = monotonic() - settings.workspace_idle_seconds - 1
                 response = client.get("/documents", headers={"X-Workspace-Token": token})
                 self.assertEqual(response.status_code, 401)
                 self.assertNotIn(workspace.workspace_id, workspaces._workspaces_by_id)
