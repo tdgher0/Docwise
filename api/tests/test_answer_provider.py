@@ -19,8 +19,8 @@ class GeminiRetryTests(unittest.TestCase):
         }
         first_error = HTTPError("https://example.invalid", 503, "busy", {}, BytesIO(b"busy"))
         with patch.multiple(settings, chat_provider="gemini", gemini_api_key="test-key"), \
-             patch("app.services.answer_generation.urlopen", side_effect=[first_error, BytesIO(json.dumps(model_response).encode())]) as request, \
-             patch("app.services.answer_generation.sleep") as wait:
+             patch("app.services.answer_providers.urlopen", side_effect=[first_error, BytesIO(json.dumps(model_response).encode())]) as request, \
+             patch("app.services.answer_providers.sleep") as wait:
             answer, quotes = answer_generation.generate_grounded_answer("How much leave?", ["Staff receive twelve weeks."])
 
         self.assertEqual(answer, "Staff receive twelve weeks.")
@@ -32,7 +32,7 @@ class GeminiRetryTests(unittest.TestCase):
     def test_does_not_retry_non_overload_provider_errors(self):
         provider_error = HTTPError("https://example.invalid", 400, "bad request", {}, BytesIO(b"bad"))
         with patch.multiple(settings, chat_provider="gemini", gemini_api_key="test-key"), \
-             patch("app.services.answer_generation.urlopen", side_effect=provider_error) as request:
+             patch("app.services.answer_providers.urlopen", side_effect=provider_error) as request:
             with self.assertRaises(HTTPException) as raised:
                 answer_generation.generate_grounded_answer("Question?", ["A passage."])
 

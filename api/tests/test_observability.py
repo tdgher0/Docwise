@@ -2,7 +2,7 @@ import asyncio
 import unittest
 from unittest.mock import patch
 
-from app.middleware import RequestBodyLimitMiddleware, _UPLOAD_SLOTS
+from app.middleware.body_limits import RequestBodyLimitMiddleware, _UPLOAD_SLOTS
 from app.observability import RequestObservabilityMiddleware
 
 
