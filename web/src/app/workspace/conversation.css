@@ -1,0 +1,328 @@
+@media screen {
+  .conversation-scroll {
+    width: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 0 6px;
+  }
+
+  .chat-transcript {
+    width: min(100%, 1500px);
+    margin: auto auto 0;
+    padding: 8px 22px 14px;
+    display: grid;
+    gap: 24px;
+  }
+
+  .chat-turn {
+    display: grid;
+    gap: 14px;
+    padding-bottom: 21px;
+    border-bottom: 1px solid #e5e5de;
+  }
+
+  .chat-user-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 9px;
+  }
+
+  .chat-user-row p {
+    max-width: min(78%, 690px);
+    margin: 0;
+    padding: 12px 15px;
+    border: 1px solid #e1e7df;
+    border-radius: 15px 15px 4px 15px;
+    background: #edf1eb;
+    color: #33483b;
+    font-size: 15px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+
+  .question-edit-button {
+    flex: 0 0 auto;
+    min-height: 32px;
+    margin-top: 3px;
+    padding: 0 9px;
+    border: 1px solid #e1e2db;
+    border-radius: 8px;
+    background: #fffefa;
+    color: #65736a;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .question-edit-button:hover:not(:disabled),
+  .question-edit-cancel:hover:not(:disabled) {
+    border-color: #c4cec3;
+    background: #f0f2ec;
+    color: var(--forest);
+  }
+
+  .question-edit-button:disabled,
+  .question-edit-cancel:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .question-edit-panel {
+    width: min(100%, 760px);
+    min-width: 0;
+    display: grid;
+    gap: 8px;
+  }
+
+  .question-edit-panel textarea {
+    width: 100%;
+    min-height: 62px;
+    max-height: 180px;
+    padding: 10px 12px;
+    resize: vertical;
+    border: 1px solid #d8ded5;
+    border-radius: 10px;
+    background: #fffefa;
+    color: var(--ink);
+    font: inherit;
+    line-height: 1.5;
+  }
+
+  .question-edit-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .question-edit-cancel {
+    min-height: 33px;
+    padding: 0 11px;
+    border: 1px solid #e1e2db;
+    border-radius: 8px;
+    background: transparent;
+    color: #65736a;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .question-edit-submit {
+    min-height: 33px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .chat-avatar {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+  }
+
+  .chat-response-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+  }
+
+  .assistant-avatar,
+  .welcome-mark {
+    border: 1px solid #dce5dd;
+    background: #edf2ec;
+    color: #587260;
+  }
+
+  .chat-response-content {
+    min-width: 0;
+    flex: 1;
+    padding-top: 2px;
+  }
+
+  .assistant-label {
+    display: block;
+    margin-bottom: 6px;
+    color: #78867d;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 1px;
+  }
+
+  .chat-answer-text {
+    margin: 0;
+    color: #303b33;
+    font-size: 15px;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .chat-citations {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .chat-source {
+    max-width: 100%;
+    min-height: 30px;
+    padding: 5px 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #e0e7e1;
+    border-radius: 7px;
+    background: #fffefa;
+    color: #64756a;
+    font-size: 11px;
+  }
+
+  .chat-source strong {
+    max-width: 260px;
+    overflow: hidden;
+    color: #43564a;
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .chat-source > span:last-child {
+    flex: 0 0 auto;
+    color: #778178;
+  }
+
+  .pending-response {
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #68776e;
+    font-size: 14px;
+  }
+
+  .chat-welcome {
+    min-height: 100%;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .welcome-mark {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 15px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+  }
+
+  .chat-welcome h2 {
+    margin: 0;
+    color: #344238;
+    font-family: var(--font-display);
+    font-size: clamp(24px, 2.5vw, 32px);
+    font-weight: 500;
+    letter-spacing: -0.5px;
+  }
+
+  .chat-welcome > p {
+    margin: 9px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .chat-welcome .suggestion-row {
+    max-width: 700px;
+    margin-top: 22px;
+    justify-content: center;
+  }
+
+  .composer-dock {
+    flex: 0 0 auto;
+    padding: 8px 16px 7px;
+    border-top: 1px solid #e4e3dc;
+    background: rgba(250, 249, 245, 0.96);
+  }
+
+  .composer-dock .question-form {
+    width: min(100%, 1400px);
+    margin: 0 auto;
+    border-color: #d2ddd2;
+    border-radius: 13px;
+    background: #edf2ec;
+    box-shadow: 0 3px 12px rgba(39, 52, 43, 0.035);
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .composer-dock .question-form:focus-within {
+    border-color: #8fa495;
+    background: #f5f7f3;
+    box-shadow: 0 0 0 3px rgba(93, 119, 101, 0.09);
+  }
+
+  .composer-dock .question-form textarea {
+    width: 100%;
+    min-height: 38px;
+    max-height: 112px;
+    padding: 8px 15px 4px;
+    display: block;
+    resize: vertical;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #2d3931;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .composer-dock .question-form textarea:focus-visible {
+    outline: 0;
+  }
+
+  .composer-dock .question-footer {
+    min-height: 37px;
+    padding: 4px 9px 5px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 0;
+  }
+
+  .composer-dock .input-hint {
+    color: #7c867e;
+    font-size: 11px;
+  }
+
+  .composer-dock .ask-button {
+    min-width: 86px;
+    min-height: 38px;
+    padding: 0 14px;
+    border-radius: 8px;
+    background: var(--forest);
+    color: white;
+    font-size: 13px;
+    font-weight: 650;
+  }
+
+  .composer-dock .ask-button:hover:not(:disabled) {
+    background: var(--forest-hover);
+  }
+
+  .composer-dock .ask-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.58;
+  }
+}

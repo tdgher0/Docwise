@@ -29,3 +29,5 @@ export type UploadLimits = {
   pages: number;
   idleSeconds: number;
 };
+
+export type ApiStatus = "connecting" | "ready" | "offline" | "error";

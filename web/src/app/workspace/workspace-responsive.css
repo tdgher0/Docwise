@@ -1,0 +1,278 @@
+@media screen and (max-width: 1050px) {
+  .workspace-layout {
+    grid-template-columns: minmax(210px, 225px) minmax(0, 1fr);
+  }
+
+  .chat-heading,
+  .chat-transcript {
+    padding-right: 22px;
+    padding-left: 22px;
+  }
+
+  .workspace-shell .header-inner {
+    padding-right: 14px;
+    padding-left: 14px;
+    gap: 18px;
+  }
+}
+
+@media screen and (max-width: 720px) {
+  .workspace-wrap {
+    height: auto;
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+
+  .workspace-layout {
+    height: 100%;
+    min-height: calc(100dvh - 76px);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .documents-sidebar {
+    max-height: 30dvh;
+    min-height: 0;
+    padding: 15px 16px 11px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sidebar-heading {
+    margin-bottom: 10px;
+  }
+
+  .sidebar-heading .eyebrow {
+    margin-bottom: 4px;
+  }
+
+  .sidebar-heading h2 {
+    font-size: 15px;
+  }
+
+  .sidebar-document-list {
+    min-height: 0;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    padding-bottom: 4px;
+  }
+
+  .sidebar-empty {
+    min-height: 78px;
+    padding: 10px;
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .sidebar-empty span {
+    display: none;
+  }
+
+  .sidebar-upload {
+    padding-top: 9px;
+  }
+
+  .sidebar-upload .upload-button {
+    min-height: 39px;
+  }
+
+  .sidebar-upload .upload-help,
+  .documents-sidebar .privacy-note,
+  .sidebar-footer {
+    display: none;
+  }
+
+  .chat-main {
+    height: auto;
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+
+  .chat-status {
+    margin: 9px 12px 0;
+    font-size: 13px;
+  }
+
+  .chat-heading {
+    min-height: 46px;
+    padding: 6px 12px;
+    gap: 8px;
+  }
+
+  .chat-heading h1 {
+    max-width: calc(100% - 112px);
+    font-size: 16px;
+  }
+
+  .chat-heading > p:last-of-type {
+    display: none;
+  }
+
+  .chat-heading .clear-history {
+    top: 6px;
+    right: 12px;
+    margin: 0;
+  }
+
+  .chat-transcript {
+    gap: 18px;
+    padding: 8px 15px 16px;
+  }
+
+  .chat-turn {
+    gap: 10px;
+    padding-bottom: 16px;
+  }
+
+  .chat-user-row p {
+    max-width: calc(100% - 62px);
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  .chat-avatar {
+    width: 30px;
+    height: 30px;
+  }
+
+  .chat-answer-text {
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .chat-response-row {
+    gap: 8px;
+  }
+
+  .chat-source {
+    font-size: 10px;
+  }
+
+  .chat-welcome {
+    padding: 20px 15px;
+  }
+
+  .chat-welcome .suggestion-row {
+    margin-top: 14px;
+  }
+
+  .composer-dock {
+    padding: 7px 9px 6px;
+  }
+
+  .composer-dock .question-form textarea {
+    min-height: 36px;
+    max-height: 92px;
+    padding: 7px 11px 3px;
+    font-size: 14px;
+  }
+
+  .composer-dock .question-footer {
+    min-height: 35px;
+    padding: 3px 6px 4px 10px;
+  }
+
+  .composer-dock .input-hint {
+    font-size: 9px;
+  }
+
+  .composer-dock .input-hint kbd {
+    padding: 1px 3px;
+  }
+
+  .composer-dock .ask-button {
+    min-width: 70px;
+    min-height: 34px;
+    padding: 0 9px;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .workspace-shell .header-inner {
+    min-height: 58px;
+    padding-right: 9px;
+    padding-left: 9px;
+    gap: 5px;
+  }
+}
+
+@media screen and (max-width: 420px) {
+  .header-inner {
+    width: calc(100% - 20px);
+    gap: 6px;
+  }
+
+  .brand {
+    gap: 5px;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+  }
+
+  .brand-mark svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .brand-name {
+    font-size: 18px;
+    letter-spacing: -0.6px;
+  }
+
+  .main-nav {
+    min-width: 0;
+    flex: 0 1 auto;
+    justify-content: flex-end;
+    gap: 2px;
+  }
+
+  .main-nav a {
+    min-height: 34px;
+    padding: 0 4px;
+    font-size: 12px;
+  }
+
+  .nav-count {
+    padding: 2px 5px;
+    font-size: 10px;
+  }
+
+  .header-actions {
+    flex: 0 0 auto;
+  }
+
+  .share-button {
+    min-height: 34px;
+    padding: 0 8px;
+    gap: 5px;
+    font-size: 12px;
+  }
+
+  .chat-user-row p {
+    max-width: calc(100% - 58px);
+  }
+
+  .question-edit-button {
+    min-height: 30px;
+    padding: 0 7px;
+    font-size: 11px;
+  }
+}
+
+@media screen and (max-width: 360px) {
+  .main-nav a:first-child {
+    display: none;
+  }
+
+  .main-nav a:nth-child(2) {
+    gap: 4px;
+    font-size: 0;
+  }
+
+  .main-nav a:nth-child(2)::before {
+    content: "Files";
+    font-size: 11px;
+  }
+}
